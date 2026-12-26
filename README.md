@@ -9,13 +9,6 @@ Santa's Silent Night is an interactive, story-driven Christmas comic game that b
 - **Shrish** — project contributor
 - **Sanju Baiju** — project contributor
 
-<p align="center">
-  <a href="https://github.com/Sanju878">
-    <img src="https://avatars.githubusercontent.com/u/323954806?v=4" width="120" alt="Sanju878 GitHub avatar" />
-  </a>
-  <br />
-  <strong><a href="https://github.com/Sanju878">Sanju878</a></strong>
-</p>
 
 ## Project contents
 - `index.html` — main project entry point
