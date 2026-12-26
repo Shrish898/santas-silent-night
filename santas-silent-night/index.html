@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Santa's Silent Night</title>
+<link rel="preconnect" href="https://aicdn.the9bit.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Caveat:wght@700&display=swap" media="print" onload="this.media='all'">
+<style>
+  @font-face { font-family: "Cafenty"; font-display: swap;
+    src: url("Cafenty.otf") format("opentype"); }
+  button { font-family: inherit; }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #0b1538;
+    font-family: "Cafenty", "Caveat", cursive;
+    color: #fff4d6;
+    touch-action: none;
+    user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  #game-container {
+    position: relative;
+    width: 100vw; height: 100vh; height: 100dvh;
+    background: #0b1538;
+    overflow: hidden;
+  }
+  #game-canvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    display: block;
+  }
+  #hud {
+    position: absolute; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px;
+    padding: calc(8px + env(safe-area-inset-top)) 10px 8px 10px;
+    z-index: 5; pointer-events: none;
+  }
+  .hud-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: linear-gradient(160deg, rgba(70, 30, 90, 0.92), rgba(28, 16, 44, 0.92));
+    border: 1px solid rgba(255, 215, 130, 0.65);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: clamp(13px, 3.6vw, 18px);
+    font-weight: bold;
+    color: #ffe9b8;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.15);
+    white-space: nowrap;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+  }
+  .hud-pill img { width: 22px; height: 22px; object-fit: contain; filter: drop-shadow(0 0 4px rgba(255,210,120,0.8)); }
+  #timer-pill.warning { border-color: #ff5a5a; color: #ff9a9a; animation: pulseWarn 0.7s infinite alternate; box-shadow: 0 0 14px rgba(255,80,80,0.55); }
+  @keyframes pulseWarn { from { transform: scale(1); } to { transform: scale(1.07); } }
+  #pause-btn {
+    pointer-events: auto;
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(180deg, #b03a6a, #5c1f47);
+    border: 1px solid rgba(255, 215, 130, 0.7);
+    color: #ffe2a0; font-size: 18px; font-weight: bold;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  #pause-btn:active { transform: scale(0.94); }
+  #deliver-btn {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(150px + env(safe-area-inset-bottom));
+    display: none;
+    align-items: center; justify-content: center;
+    min-height: 52px;
+    padding: 10px 28px;
+    border: 1px solid rgba(255, 230, 170, 0.8);
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ff5b4d, #b02a20 60%, #7d1b16);
+    color: #fff6e0;
+    font-size: clamp(15px, 4.2vw, 19px);
+    font-weight: bold;
+    z-index: 6;
+    box-shadow: 0 5px 18px rgba(200, 50, 40, 0.55), 0 0 16px rgba(255, 210, 120, 0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    animation: deliverPulse 0.9s infinite alternate;
+  }
+  @keyframes deliverPulse {
+    from { transform: translateX(-50%) scale(1); }
+    to { transform: translateX(-50%) scale(1.06); }
+  }
+  #deliver-btn:active { transform: translateX(-50%) scale(0.96); animation: none; }
+  #hint-bar {
+    position: absolute; left: 0; right: 0;
+    bottom: calc(212px + env(safe-area-inset-bottom));
+    text-align: center; font-size: clamp(11px, 3vw, 14px);
+    color: rgba(255, 238, 200, 0.85);
+    z-index: 4; pointer-events: none;
+    padding: 0 14px;
+    text-shadow: 0 1px 5px #000;
+  }
+  #dpad {
+    position: absolute; left: 0; right: 0;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    display: flex; justify-content: center;
+    z-index: 5;
+  }
+  .dpad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 62px);
+    grid-template-rows: repeat(2, 56px);
+    gap: 6px;
+  }
+  .dpad-btn {
+    border: 1px solid rgba(255, 215, 130, 0.65);
+    background: linear-gradient(180deg, rgba(90, 40, 120, 0.95), rgba(35, 20, 60, 0.95));
+    color: #ffd88a; font-size: 24px; font-weight: bold;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.18);
+    text-shadow: 0 0 8px rgba(255,210,120,0.7);
+  }
+  .dpad-btn:active { background: linear-gradient(180deg, #d9603f, #8f241e); transform: scale(0.95); }
+  #btn-up { grid-column: 2; grid-row: 1; }
+  #btn-left { grid-column: 1; grid-row: 2; }
+  #btn-down { grid-column: 2; grid-row: 2; }
+  #btn-right { grid-column: 3; grid-row: 2; }
+  .ui-layer {
+    position: absolute; inset: 0;
+    display: none;
+    z-index: 10;
+    background: rgba(14, 6, 24, 0.82);
+    backdrop-filter: blur(3px);
+  }
+  .ui-layer.active { display: flex; }
+  .center { align-items: center; justify-content: center; flex-direction: column; }
+  .panel {
+    width: min(88%, 420px);
+    max-height: 92vh;
+    overflow-y: auto;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255, 90, 130, 0.18) 0%, transparent 45%),
+      radial-gradient(circle at 88% 88%, rgba(80, 200, 255, 0.16) 0%, transparent 45%),
+      linear-gradient(160deg, #3d2152 0%, #221332 55%, #170f26 100%);
+    border: 1px solid rgba(255, 215, 130, 0.65);
+    border-radius: 22px;
+    padding: 26px 22px;
+    text-align: center;
+    box-shadow: 0 12px 44px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+  .panel h1 {
+    font-size: clamp(24px, 7vw, 34px);
+    color: #ffd88a; margin-bottom: 10px;
+    text-shadow: 0 2px 10px rgba(255,170,60,0.55), 0 2px 8px rgba(0,0,0,0.7);
+  }
+  .panel h2 { font-size: clamp(20px, 6vw, 28px); color: #ffd88a; margin-bottom: 12px; text-shadow: 0 2px 8px rgba(0,0,0,0.6); }
+  .panel p { font-size: clamp(13px, 3.6vw, 16px); line-height: 1.55; color: #f2e4c8; margin-bottom: 10px; }
+  .panel .big-btn {
+    margin-top: 14px;
+    width: 100%; min-height: 54px;
+    border: none; border-radius: 14px;
+    background: linear-gradient(180deg, #ff5b4d, #b02a20 60%, #7d1b16);
+    color: #fff6e0; font-size: clamp(16px, 4.5vw, 20px); font-weight: bold;
+    box-shadow: 0 5px 16px rgba(200,50,40,0.45), inset 0 1px 0 rgba(255,255,255,0.25);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  }
+  .panel .big-btn:active { transform: scale(0.97); }
+  .panel .ghost-btn {
+    margin-top: 10px; width: 100%; min-height: 48px;
+    border-radius: 14px; border: 1px solid rgba(255,215,130,0.55);
+    background: linear-gradient(180deg, rgba(90, 50, 120, 0.55), rgba(40, 22, 60, 0.55));
+    color: #ffd88a; font-size: clamp(14px, 4vw, 17px); font-weight: bold;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+  .spinner {
+    width: 54px; height: 54px; margin: 0 auto 16px;
+    border: 5px solid rgba(255,215,130,0.25);
+    border-top-color: #ffd88a;
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .stat-line { font-size: clamp(14px, 4vw, 18px); margin: 6px 0; color: #f5e9d0; }
+  .stat-line b { color: #ffd88a; }
+  .roadmap {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin: 16px 0 8px;
+    position: relative;
+  }
+  .roadmap::before {
+    content: "";
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 27px;
+    height: 3px;
+    background: linear-gradient(90deg, rgba(255,215,130,0.15), rgba(255,215,130,0.75), rgba(255,215,130,0.15));
+    z-index: 0;
+  }
+  .road-node {
+    position: relative;
+    z-index: 1;
+    min-height: 66px;
+    border: 1px solid rgba(255, 215, 130, 0.6);
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(95, 45, 125, 0.95), rgba(35, 20, 60, 0.95));
+    color: #ffe6b0;
+    font-weight: bold;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.15);
+    padding: 6px 3px;
+  }
+  .road-node:active { transform: scale(0.94); }
+  .road-node.locked {
+    opacity: 0.45;
+    background: linear-gradient(180deg, rgba(55, 45, 70, 0.95), rgba(25, 20, 38, 0.95));
+  }
+  .road-house { font-size: clamp(11px, 3vw, 14px); }
+  .road-stars {
+    color: #ffd166;
+    font-size: clamp(11px, 3vw, 14px);
+    letter-spacing: -1px;
+    text-shadow: 0 0 8px rgba(255,209,102,0.65);
+  }
+  .road-lock { font-size: 15px; }
+  #loading-ui { z-index: 30; background: #140d1a; }
+  #toast {
+    position: absolute; left: 50%; top: 22%;
+    transform: translateX(-50%);
+    background: linear-gradient(160deg, rgba(70, 30, 90, 0.95), rgba(26, 14, 40, 0.95));
+    border: 1px solid rgba(255,215,130,0.65);
+    color: #ffe6b0; font-weight: bold;
+    padding: 10px 20px; border-radius: 999px;
+    font-size: clamp(13px, 3.8vw, 17px);
+    z-index: 20; opacity: 0; pointer-events: none;
+    transition: opacity 0.25s;
+    width: max-content;
+    max-width: 90%; text-align: center;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.6), 0 0 14px rgba(255,190,90,0.25);
+  }
+  #toast.show { opacity: 1; }
+  #hint-bar { transition: opacity 0.6s; }
+  /* slim see-through pad in the corner */
+  #dpad { left: auto; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); opacity: 0.55; }
+  .dpad-grid { grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(2, 40px); gap: 4px; }
+  .dpad-btn { font-size: 15px; border-radius: 11px; background: rgba(30, 16, 50, 0.45); box-shadow: none; }
+  #dpad:active { opacity: 0.95; }
+  #deliver-btn { bottom: calc(108px + env(safe-area-inset-bottom)); }
+  #hint-bar { bottom: calc(100px + env(safe-area-inset-bottom)); }
+  #action-btn { position: absolute; left: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); width: 92px; height: 72px;
+    display: none; align-items: center; justify-content: center; z-index: 6; border-radius: 22px; font-weight: bold; font-size: 16px;
+    color: #fff6e0; background: rgba(190, 50, 45, 0.88); border: 2px solid #ffd88a; }
+  #puzzle-area { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+  #puzzle-area.two { grid-template-columns: repeat(2, 1fr); }
+  .tile { min-height: 68px; font-size: 28px; font-weight: bold; color: #ffe6b0; border-radius: 14px;
+    border: 1px solid rgba(255, 215, 130, 0.65); background: #3b2056; }
+  .tile.lit { background: #fff0b3; transform: scale(1.08); }
+  .tile.done { opacity: 0.25; }
+  #puzzle-area.four { grid-template-columns: repeat(4, 1fr); }
+  #hint-bar { font-size: clamp(12px, 3.3vw, 15px); line-height: 1.25; }
+  @media (max-height: 500px) and (pointer: coarse) { #hint-bar { display: none; } }
+  @media (hover: hover) and (pointer: fine) {
+    #dpad { display: none; }
+    #hint-bar { bottom: 12px; }
+    #deliver-btn { bottom: 56px; }
+    button { cursor: pointer; }
+  }
+</style>
+<link rel="stylesheet" href="comic.css">
+</head>
+<body>
+<div id="game-container">
+  <canvas id="game-canvas"></canvas>
+
+  <div id="hud">
+    <div class="hud-pill" id="level-pill">House 1</div>
+    <div class="hud-pill" id="timer-pill">
+      <img id="timer-icon" alt="timer">
+      <span id="timer-text">1:30</span>
+    </div>
+    <div class="hud-pill" id="present-pill">
+      <img id="present-icon" alt="presents">
+      <span id="present-text">0/0</span>
+    </div>
+    <button id="pause-btn" aria-label="Pause">II</button>
+  </div>
+
+  <button id="deliver-btn">&#127873; Deliver Gifts</button>
+
+  <div id="hint-bar">Tap a glowing door or use the pad to explore rooms &middot; find the Christmas tree, then press Deliver Gifts &middot; don't linger where children wait</div>
+
+  <div id="dpad">
+    <div class="dpad-grid">
+      <button class="dpad-btn" id="btn-up">&#9650;</button>
+      <button class="dpad-btn" id="btn-left">&#9664;</button>
+      <button class="dpad-btn" id="btn-down">&#9660;</button>
+      <button class="dpad-btn" id="btn-right">&#9654;</button>
+    </div>
+  </div>
+
+  <button id="action-btn">JUMP</button>
+  <div id="toast"></div>
+
+  <div class="ui-layer center" id="puzzle-ui">
+    <div class="panel">
+      <h2 id="puzzle-title">Locked door</h2>
+      <p id="puzzle-help"></p>
+      <div id="puzzle-area"></div>
+      <button class="ghost-btn" id="puzzle-close">Back to the room</button>
+    </div>
+  </div>
+
+  <div class="ui-layer center active" id="loading-ui">
+    <div class="panel">
+      <div class="spinner"></div>
+      <h2>Loading Santa's Silent Night...</h2>
+      <p id="loading-text">Preparing the cozy houses</p>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    var box = document.getElementById("loading-ui"), text = document.getElementById("loading-text"), i = 0, failed = false;
+    var lines = ["Santa is still untangling the fairy lights...", "The reindeer are finishing their snack...", "Wrapping the last few presents..."];
+    window.addEventListener("error", function (e) {
+      var src = e.target && e.target.tagName === "SCRIPT" ? e.target.getAttribute("src") : "";
+      if (src && src.indexOf("http") !== 0) { failed = true; text.textContent = "Missing file: " + src + ". Unzip everything into one folder."; }
+    }, true);
+    function next() {
+      if (failed || !box.classList.contains("active")) return;
+      text.textContent = lines[i++ % lines.length];
+      setTimeout(next, 2500);
+    }
+    setTimeout(next, 5000);
+  })();
+  </script>
+
+  <div class="ui-layer center" id="menu-ui">
+    <div class="panel">
+      <h1>Santa's Silent Night</h1>
+      <p>Santa drops down the chimney into a sprawling 4x4 house full of separate decorated rooms. He has accidentally scattered his gifts inside! Some rooms hold children waiting patiently for Santa — linger too long and they will spot you. Grab the hidden presents, find the Christmas tree, and press the Deliver Gifts button before the clock runs out.</p>
+      <p><b>3 stars:</b> deliver all 5 gifts &middot; <b>2 stars:</b> deliver 3-4 gifts &middot; <b>1 star:</b> deliver 0-2 gifts</p>
+      <div id="roadmap" class="roadmap" aria-label="House roadmap"></div>
+      <p>Tap an unlocked house on the roadmap, or start the next available house.</p>
+      <p>🔒 Solve puzzles to open locked doors (the clock stops). <b>JUMP</b> toys and creaky boards, <b>HIDE</b> from the watchman, and grab 🍪 for extra time.</p>
+      <button class="big-btn" id="start-btn">Start Sneaking</button>
+      <button class="ghost-btn" id="story-btn">🎬 Watch the story</button>
+    </div>
+  </div>
+
+  <div class="ui-layer center" id="pause-ui">
+    <div class="panel">
+      <h2>Paused</h2>
+      <p>The house is holding its breath...</p>
+      <button class="big-btn" id="resume-btn">Resume</button>
+      <button class="ghost-btn" id="restart-pause-btn">Restart House</button>
+      <button class="ghost-btn" id="quit-pause-btn">Main Menu</button>
+    </div>
+  </div>
+
+  <div class="ui-layer center" id="end-ui">
+    <div class="panel">
+      <h1 id="end-title">House Cleared!</h1>
+      <p id="end-message"></p>
+      <div class="stat-line" id="end-stats"></div>
+      <button class="big-btn" id="end-primary-btn">Continue</button>
+      <button class="ghost-btn" id="end-secondary-btn">Main Menu</button>
+    </div>
+  </div>
+</div>
+
+<script async src="https://www.the9bit.com/lib/v1/lib.js?v=1.2.3"></script>
+<script src="lib_fallback.js"></script>
+<script src="config.js"></script>
+<script src="assets.js"></script>
+<script src="story.js"></script>
+<script src="play.js"></script>
+<script src="house.js"></script>
+<script src="main.js"></script>
+<script src="fx.js"></script>
+<script src="anime.js"></script>
+<script src="comic.js"></script>
+<script src="motion.js"></script>
+<script src="faces.js"></script>
+<script src="intro.js"></script>
+<script>
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches)
+    document.getElementById("hint-bar").textContent = "Arrows or WASD to move, or click a door. Space to jump or hide, Enter to deliver, Esc to pause.";
+</script>
+</body>
+</html>

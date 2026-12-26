@@ -1,0 +1,65 @@
+#game-canvas { filter: contrast(1.1) saturate(1.18); }
+#game-container::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: .22;
+  background: radial-gradient(#140d18 28%, transparent 30%) 0 0 / 5px 5px; -webkit-mask: radial-gradient(transparent 35%, #000); mask: radial-gradient(transparent 35%, #000); }
+.panel, .hud-pill, .big-btn, .ghost-btn, .road-node, .tile, #toast, #deliver-btn, #action-btn, #pause-btn { border: 3px solid #140d18 !important; box-shadow: 4px 4px 0 #140d18 !important; text-shadow: none !important; }
+.panel { background: #fff6dc !important; border-radius: 8px !important; touch-action: pan-y; overscroll-behavior: contain; max-height: 92dvh !important; }
+.panel p, .stat-line, .stat-line b { color: #241527 !important; }
+.panel h1, .panel h2 { font-family: Bangers, Cafenty, cursive; letter-spacing: 1px; color: #c4202e !important; text-shadow: 2px 2px 0 #ffd93d !important; }
+.big-btn, #deliver-btn { background: #d1222f !important; color: #fff !important; }
+.ghost-btn, .hud-pill, #toast { background: #ffd93d !important; color: #140d18 !important; }
+button { transition: transform .08s; touch-action: manipulation; }
+#puzzle-area.family { display: block; }
+.gen { display: flex; justify-content: center; gap: 22px; position: relative; margin-bottom: 20px; }
+.gen::before { content: ""; position: absolute; left: 25%; right: 25%; top: 50%; border-top: 3px solid #140d18; }
+.gen:not(:last-child)::after { content: ""; position: absolute; left: 50%; top: 50%; height: calc(50% + 20px); border-left: 3px solid #140d18; }
+.gen .tile { position: relative; z-index: 1; width: 42%; min-height: 58px; font-size: 19px; }
+.gen small { display: block; font-size: 12px; font-weight: normal; }
+.gen .tile.got { background: #245c43; }
+@media (prefers-reduced-motion: reduce) { #deliver-btn, #timer-pill { animation: none !important; } }
+.gen .tile:disabled { cursor: default; color: #ffe6b0; }
+.gen.choice::before, .gen.choice::after { display: none; }
+.gen.choice { margin-bottom: 0; gap: 10px; }
+.gen .tile.escape { background: #d1222f !important; color: #fff; }
+.pop { display: inline-block; font-size: 46px; color: #e8a400; -webkit-text-stroke: 2px #140d18; animation: pop .5s cubic-bezier(.3,1.8,.5,1) both; }
+@keyframes pop { from { transform: scale(0) rotate(-120deg); opacity: 0; } }
+.gen .tile img { display: block; width: 54px; height: 54px; margin: 4px auto 2px; border-radius: 50%; border: 3px solid #140d18; }
+.gen { margin-bottom: 12px; } .gen:not(:last-child)::after { height: calc(50% + 12px); }
+.excellent { position: absolute; left: 50%; top: 45%; z-index: 40; pointer-events: none; white-space: nowrap; font: 56px Bangers, Cafenty, cursive; color: #ffd93d; -webkit-text-stroke: 3px #140d18; text-shadow: 5px 5px 0 #c4202e; animation: excellent .9s cubic-bezier(.3,1.7,.5,1) both; }
+@keyframes excellent { from { transform: translate(-50%,-50%) scale(0) rotate(-20deg); } 45%, 85% { transform: translate(-50%,-50%) scale(1) rotate(-6deg); opacity: 1; } to { transform: translate(-50%,-50%) scale(1.3) rotate(-6deg); opacity: 0; } }
+#puzzle-help.zoom { font-weight: bold; animation: zoomq .6s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes zoomq { from { transform: scale(.3); opacity: 0; } 60% { transform: scale(1.18); opacity: 1; } to { transform: scale(1); } }
+#menu-ui .panel p { display: none; }
+#roadmap.road { display: block; position: relative; height: 330px; margin: 6px 0; background: #cfe8f5; border: 3px solid #140d18; border-radius: 8px; overflow: hidden; }
+.road::before { display: none; }
+.road > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.road > svg path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.road .edge { stroke: #140d18; stroke-width: 34px; } .road .tar { stroke: #6b6478; stroke-width: 28px; } .road .dash { stroke: #ffd93d; stroke-width: 3px; stroke-dasharray: 9 11; animation: drive 1s linear infinite; }
+@keyframes drive { to { stroke-dashoffset: -20; } }
+.house { position: absolute; transform: translate(-50%,-50%); width: 76px; background: none; border: 0; color: #140d18; font-weight: bold; }
+.house svg { width: 100%; stroke: #140d18; stroke-width: 2.5; stroke-linejoin: round; }
+.house span, .house em { display: block; font-style: normal; font-size: 13px; line-height: 1; }
+.house span { background: #fff6dc; border: 2px solid #140d18; border-radius: 6px; padding: 2px; }
+.house em { color: #e8a400; -webkit-text-stroke: 1px #140d18; font-size: 16px; }
+.house.locked { filter: grayscale(1) brightness(.8); }
+.house.next svg { animation: hop .9s ease-in-out infinite alternate; }
+@keyframes hop { to { transform: translateY(-6px) scale(1.06); } }
+.splash { position: absolute; inset: 0; z-index: 25; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: 16px; overflow: auto; background: radial-gradient(circle at 50% 30%, #35508f, #0b1538 70%); }
+.title h1 { font: clamp(52px, 15vw, 120px)/1.05 Bangers, Cafenty, cursive; text-align: center; color: #ffd93d; -webkit-text-stroke: 3px #140d18; }
+.title h1 span { display: block; white-space: pre; text-shadow: 6px 6px 0 #c4202e; }
+.title i { display: inline-block; font-style: normal; white-space: pre; animation: drop .7s cubic-bezier(.3,1.7,.5,1) both; }
+@keyframes drop { from { transform: translateY(-60vh) rotate(-30deg); opacity: 0; } }
+.title .big-btn { padding: 14px 34px; border-radius: 999px; font: 24px Bangers, cursive; animation: deliverIn .6s 2.2s both, breathe 1.2s 2.8s infinite alternate; }
+@keyframes deliverIn { from { opacity: 0; } } @keyframes breathe { to { transform: scale(1.08); } }
+.title b { position: absolute; top: -20px; color: #fff; pointer-events: none; animation: flake linear infinite; }
+@keyframes flake { to { transform: translate(30px, 105dvh) rotate(360deg); } }
+.page { width: min(100%, 420px); margin: auto; background: #fff6dc; color: #241527; border: 4px solid #140d18; box-shadow: 8px 8px 0 #140d18; padding: 16px; text-align: center; }
+.page h2 { font: 32px Bangers, cursive; color: #c4202e; }
+.page .art { background: radial-gradient(#e8a400 18%, transparent 20%) 0 0 / 10px 10px, #ffe9a8; border: 3px solid #140d18; margin: 10px 0; }
+.page canvas { width: 140px; height: 140px; vertical-align: middle; }
+.page .big-btn { width: 100%; min-height: 50px; border-radius: 10px; color: #fff; font-size: 20px; }
+.page .skip { background: none; border: 0; color: #241527; text-decoration: underline; padding: 10px; }
+.page.flip { animation: flip .4s ease-out; }
+@keyframes flip { from { transform: translateX(60px) rotate(4deg); opacity: 0; } }
+#loading-ui::after, #menu-ui::after, #end-ui::after, .splash::after { content: "made by sarbath"; position: fixed; left: 0; right: 0; bottom: calc(4px + env(safe-area-inset-bottom)); text-align: center; font: 11px system-ui, sans-serif; color: rgba(255,255,255,.5); text-shadow: 0 1px 2px #000; pointer-events: none; }
+#game-container.climbing > :is(#hud,#dpad,#hint-bar,#action-btn,#toast,#deliver-btn) { visibility: hidden; }
+#toast { top: 14% !important; }
