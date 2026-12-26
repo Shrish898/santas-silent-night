@@ -1,12 +1,13 @@
 # Santa's Silent Night
 
-A festive interactive comic experience with animated scenes, visual effects, and a standalone playable edition.
+Santa's Silent Night is an interactive, story-driven Christmas comic game that brings the magic of the festive season to life through engaging storytelling, animated scenes, immersive visual effects, and a playful experience. Designed to blend the charm of a traditional Christmas comic with the excitement of interactive digital entertainment, the game takes players on a festive journey filled with atmosphere, creativity, and surprises. With its custom visuals, animations, sound, and carefully crafted presentation, Santa's Silent Night aims to deliver a memorable holiday experience. This project is proudly created by **Team Sarbath**, featuring **Shrish** and **Sanju Baiju&#x20;**
+
 
 **Created by Team Sarbath**
 
 ## Team members
 - **Shrish** — project contributor
-- **Sanju Baiju** — project contributor; GitHub: [@Sanju878](https://github.com/Sanju878)
+- **Sanju Baiju** — project contributor
 
 <p align="center">
   <a href="https://github.com/Sanju878">
@@ -30,5 +31,3 @@ Open `index.html` in a modern browser. For the best results, serve the folder wi
 ## Credits
 Made by **Team Sarbath** — **Shrish** and **Sanju Baiju**.
 
-## License
-No open-source license has been applied. Please check the rights and permissions for included media, fonts, and third-party assets before redistribution.
