@@ -4,9 +4,17 @@ A festive interactive comic experience with animated scenes, visual effects, and
 
 **Created by Team Sarbath**
 
-**Team members**
-- Shrish
-- Sanju Baiju
+## Team members
+- **Shrish** — project contributor
+- **Sanju Baiju** — project contributor; GitHub: [@Sanju878](https://github.com/Sanju878)
+
+<p align="center">
+  <a href="https://github.com/Sanju878">
+    <img src="https://avatars.githubusercontent.com/u/323954806?v=4" width="120" alt="Sanju878 GitHub avatar" />
+  </a>
+  <br />
+  <strong><a href="https://github.com/Sanju878">Sanju878</a></strong>
+</p>
 
 ## Project contents
 - `index.html` — main project entry point
